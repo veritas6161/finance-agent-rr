@@ -254,7 +254,7 @@ class PaystubPDFParser:
                     return name
         
         # Pattern 2: Look for name before "Employee ID" in normalized text
-        # Handle PDF spacing: "Reza Ahmed Ridwan\n...Employee ID"
+        # Handle PDF spacing artifacts in employee names
         match = re.search(r'([A-Z][a-z]+\s+[A-Z][a-z]+\s+[A-Z][a-z]+)\s+Employee ID', text)
         if match:
             return match.group(1).strip()
@@ -264,44 +264,31 @@ class PaystubPDFParser:
         if match:
             return match.group(1).strip()
         
-        # Pattern 4: Look for name pattern with "Reza" specifically
-        match = re.search(r'(Reza\s+[A-Z][a-z]+\s+[A-Z][a-z]+)', text)
-        if match:
-            return match.group(1).strip()
-        
-        match = re.search(r'(Reza\s+[A-Z][a-z]+)', text)
-        if match:
-            return match.group(1).strip()
-        
         return None
     
     def _extract_employer_name(self, text: str) -> Optional[str]:
         """Extract employer name from paystub"""
         # Look for company name patterns - handle PDF spacing artifacts
-        # The text shows "MICR OSOF T CORPORA TION" due to PDF extraction issues
+        # PDF extraction often causes spacing issues (e.g., "CORP ORA TION" instead of "CORPORATION")
         patterns = [
-            r'MICR\s+OSOF\s+T\s+CORPORA\s+TION',  # Microsoft Corporation with spaces
-            r'([A-Z][a-z]+\s+Corporation)',  # Microsoft Corporation (proper case)
+            r'([A-Z][a-z]+\s+Corporation)',  # Company Corporation (proper case)
             r'([A-Z][A-Z\s&]+CORPORATION)\s+EARNINGS',
             r'([A-Z][A-Z\s&]+CORP)\s+EARNINGS',
             r'([A-Z][A-Z\s&]+INC)\s+EARNINGS',
+            r'([A-Z][A-Z\s&]+LLC)\s+EARNINGS',
         ]
         for pattern in patterns:
             match = re.search(pattern, text, re.IGNORECASE)
             if match:
                 employer = match.group(1) if match.lastindex else match.group(0)
                 employer = employer.strip()
-                # Clean up spacing artifacts - fix "MICR OSOF T" -> "Microsoft"
-                employer = re.sub(r'MICR\s+OSOF\s+T', 'Microsoft', employer, flags=re.IGNORECASE)
+                # Clean up spacing artifacts from PDF extraction
                 employer = re.sub(r'CORPORA\s+TION', 'Corporation', employer, flags=re.IGNORECASE)
                 employer = re.sub(r'\s+', ' ', employer)
-                # If we got the spaced version, convert to proper case
-                if 'MICROSOFT' in employer.upper():
-                    return 'Microsoft Corporation'
                 return employer
         
-        # Default fallback
-        return 'Microsoft Corporation'  # Based on the paystub content
+        # Default fallback - return None if no pattern matches
+        return None
     
     def _extract_direct_deposits(self, text: str) -> List[Dict[str, Any]]:
         """Extract direct deposit information"""
@@ -393,15 +380,17 @@ class PaystubPDFParser:
         return deductions
 
 
-def test_paystub_parser():
+def test_paystub_parser(file_paths: list = None):
     """Test the paystub parser with sample data"""
     parser = PaystubPDFParser()
     
-    # Test with the actual paystub files
-    file_paths = [
-        "/Users/rezaridwan/Desktop/Finance Agent/statements/Reza R Paystub_OctH1.pdf",
-        "/Users/rezaridwan/Desktop/Finance Agent/statements/Reza R Paystub_SepH2.pdf"
-    ]
+    # Example: Use provided file paths or prompt user
+    if not file_paths:
+        file_path = input("Enter path to paystub PDF file to test (or press Enter to skip): ").strip()
+        if not file_path:
+            print("No file path provided. Skipping test.")
+            return
+        file_paths = [file_path]
     
     for file_path in file_paths:
         if Path(file_path).exists():

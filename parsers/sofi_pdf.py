@@ -20,7 +20,7 @@ class SoFiPDFParser:
     
     def __init__(self):
         """Initialize SoFi PDF parser"""
-        self.account_id = "sofi_checking"  # Default account ID
+        self.account_id = "bank_two_checking"  # Default account ID
         self.source_file = ""
         
     def parse_file(self, file_path: str) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
@@ -245,7 +245,7 @@ class SoFiPDFParser:
             return "Unknown"
         
         # SoFi descriptions often start with transaction type, then counterparty
-        # Examples: "Direct Deposit MICROSOFT EDIPAYMENT", "Direct Payment AMEX EPAYMENT"
+            # Examples: "Direct Deposit EMPLOYER EDIPAYMENT", "Direct Payment ISSUER EPAYMENT"
         
         # Remove transaction type prefixes
         prefixes_to_remove = [
@@ -336,17 +336,21 @@ class SoFiPDFParser:
         return False
 
 
-def test_sofi_parser():
-    """Test the SoFi PDF parser with sample data"""
+def test_pdf_parser(file_path: str = None):
+    """Test the PDF parser with sample data"""
     parser = SoFiPDFParser()
     
-    # Test with the actual SoFi file
-    file_path = "/Users/rezaridwan/Desktop/Finance Agent/statements/SoFi Checking.pdf"
+    # Example: Use provided file path or prompt user
+    if not file_path:
+        file_path = input("Enter path to PDF file to test (or press Enter to skip): ").strip()
+        if not file_path:
+            print("No file path provided. Skipping test.")
+            return [], {}
     
     if Path(file_path).exists():
         transactions, metadata = parser.parse_file(file_path)
         
-        print(f"📊 SoFi Parser Test Results:")
+        print(f"📊 PDF Parser Test Results:")
         print(f"   File: {metadata['file_name']}")
         print(f"   Status: {metadata['status']}")
         print(f"   Records Processed: {metadata['records_processed']}")

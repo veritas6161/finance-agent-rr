@@ -20,7 +20,7 @@ class RobinhoodPDFParser:
     
     def __init__(self):
         """Initialize Robinhood PDF parser"""
-        self.account_id = "robinhood_brokerage"  # Default account ID
+        self.account_id = "brokerage_one"  # Default account ID
         self.source_file = ""
         self.statement_period = None
         
@@ -278,7 +278,7 @@ class RobinhoodPDFParser:
                 'account_id': self.account_id,
                 'txn_date': txn_date,
                 'txn_time': None,  # PDFs typically don't include time
-                'counterparty_name': 'Robinhood' if transaction_type in ['INTEREST', 'DIVIDEND', 'FEE'] else symbol or 'Unknown',
+                'counterparty_name': 'Brokerage One' if transaction_type in ['INTEREST', 'DIVIDEND', 'FEE'] else symbol or 'Unknown',
                 'description_raw': line,
                 'description_clean': description,
                 'amount': amount,
@@ -308,17 +308,21 @@ class RobinhoodPDFParser:
             return None
 
 
-def test_robinhood_parser():
-    """Test the Robinhood PDF parser with sample data"""
+def test_brokerage_parser(file_path: str = None):
+    """Test the brokerage PDF parser with sample data"""
     parser = RobinhoodPDFParser()
     
-    # Test with the actual Robinhood file
-    file_path = "/Users/rezaridwan/Desktop/Finance Agent/statements/RobinHood Brokerage Nov 2024.pdf"
+    # Example: Use provided file path or prompt user
+    if not file_path:
+        file_path = input("Enter path to brokerage PDF file to test (or press Enter to skip): ").strip()
+        if not file_path:
+            print("No file path provided. Skipping test.")
+            return [], {}
     
     if Path(file_path).exists():
         transactions, metadata = parser.parse_file(file_path)
         
-        print(f"📊 Robinhood Parser Test Results:")
+        print(f"📊 Brokerage PDF Parser Test Results:")
         print(f"   File: {metadata['file_name']}")
         print(f"   Status: {metadata['status']}")
         print(f"   Records Processed: {metadata['records_processed']}")

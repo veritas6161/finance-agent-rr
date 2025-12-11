@@ -19,7 +19,7 @@ class ChaseCSVParser:
     
     def __init__(self):
         """Initialize Chase CSV parser"""
-        self.account_id = "chase_checking_joint"  # Default account ID
+        self.account_id = "bank_one_checking"  # Default account ID
         self.source_file = ""
         
     def parse_file(self, file_path: str) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
@@ -291,17 +291,21 @@ class ChaseCSVParser:
         return False
 
 
-def test_chase_parser():
-    """Test the Chase CSV parser with sample data"""
+def test_chase_parser(file_path: str = None):
+    """Test the CSV parser with sample data"""
     parser = ChaseCSVParser()
     
-    # Test with the actual Chase file
-    file_path = "/Users/rezaridwan/Desktop/Finance Agent/statements/Chase1975_Activity_20251026.CSV"
+    # Example: Use provided file path or prompt user
+    if not file_path:
+        file_path = input("Enter path to CSV file to test (or press Enter to skip): ").strip()
+        if not file_path:
+            print("No file path provided. Skipping test.")
+            return [], {}
     
     if Path(file_path).exists():
         transactions, metadata = parser.parse_file(file_path)
         
-        print(f"📊 Chase Parser Test Results:")
+        print(f"📊 CSV Parser Test Results:")
         print(f"   File: {metadata['file_name']}")
         print(f"   Status: {metadata['status']}")
         print(f"   Records Processed: {metadata['records_processed']}")

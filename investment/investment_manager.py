@@ -281,18 +281,18 @@ def test_investment_module():
     
     # Add some sample positions
     investment_manager.add_position(
-        account_id="robinhood_investment",
-        symbol="AAPL",
-        security_name="Apple Inc.",
+        account_id="brokerage_one",
+        symbol="STOCK1",
+        security_name="Example Company Inc.",
         quantity=10,
         cost_basis=1500.00,
         current_price=150.00
     )
     
     investment_manager.add_position(
-        account_id="robinhood_investment", 
-        symbol="MSFT",
-        security_name="Microsoft Corporation",
+        account_id="brokerage_one", 
+        symbol="STOCK",
+        security_name="Example Corporation",
         quantity=5,
         cost_basis=1200.00,
         current_price=240.00

@@ -19,7 +19,7 @@ class AmexExcelParser:
     
     def __init__(self):
         """Initialize Amex Excel parser"""
-        self.account_id = "amex_credit"  # Default account ID
+        self.account_id = "issuer_one_credit"  # Default account ID
         self.source_file = ""
         
     def parse_file(self, file_path: str) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
@@ -365,17 +365,21 @@ class AmexExcelParser:
         return False
 
 
-def test_amex_parser():
-    """Test the Amex Excel parser with sample data"""
+def test_excel_parser(file_path: str = None):
+    """Test the Excel parser with sample data"""
     parser = AmexExcelParser()
     
-    # Test with the actual Amex file
-    file_path = "/Users/rezaridwan/Desktop/Finance Agent/statements/Amex activity_Aug-Oct.xlsx"
+    # Example: Use provided file path or prompt user
+    if not file_path:
+        file_path = input("Enter path to Excel file to test (or press Enter to skip): ").strip()
+        if not file_path:
+            print("No file path provided. Skipping test.")
+            return [], {}
     
     if Path(file_path).exists():
         transactions, metadata = parser.parse_file(file_path)
         
-        print(f"📊 Amex Parser Test Results:")
+        print(f"📊 Excel Parser Test Results:")
         print(f"   File: {metadata['file_name']}")
         print(f"   Status: {metadata['status']}")
         print(f"   Records Processed: {metadata['records_processed']}")

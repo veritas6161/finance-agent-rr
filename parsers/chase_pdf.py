@@ -24,7 +24,7 @@ class ChasePDFParser:
     def __init__(self):
         """Initialize Chase PDF parser"""
         # Treat this as a dedicated credit card account
-        self.account_id = "chase_freedom_unlimited"
+        self.account_id = "trade_card_one"
         self.source_file = ""
 
         # Helper instance to reuse cleaning / extraction logic
@@ -252,13 +252,17 @@ class ChasePDFParser:
             return None
 
 
-def test_chase_pdf_parser():
-    """Simple manual test for the Chase PDF parser using the sample statement"""
+def test_trade_card_pdf_parser(file_path: str = None):
+    """Test the trade card PDF parser with sample data"""
     parser = ChasePDFParser()
-    file_path = (
-        "/Users/rezaridwan/Desktop/Finance Agent/statements/Chase Freedom Aug.pdf"
-    )
-
+    
+    # Example: Use provided file path or prompt user
+    if not file_path:
+        file_path = input("Enter path to trade card PDF file to test (or press Enter to skip): ").strip()
+        if not file_path:
+            print("No file path provided. Skipping test.")
+            return [], {}
+    
     path = Path(file_path)
     if not path.exists():
         print(f"❌ File not found: {file_path}")
@@ -266,7 +270,7 @@ def test_chase_pdf_parser():
 
     transactions, metadata = parser.parse_file(file_path)
 
-    print("📊 Chase Freedom PDF Parser Test Results:")
+    print("📊 Trade Card PDF Parser Test Results:")
     print(f"   File: {metadata['file_name']}")
     print(f"   Status: {metadata['status']}")
     print(f"   Records Processed: {metadata['records_processed']}")
@@ -294,6 +298,6 @@ def test_chase_pdf_parser():
 
 
 if __name__ == "__main__":
-    test_chase_pdf_parser()
+    test_trade_card_pdf_parser()
 
 

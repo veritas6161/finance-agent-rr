@@ -61,24 +61,24 @@ class FileIngestionFramework:
         file_path = Path(file_path)
         file_name = file_path.name.lower()
         
-        # Chase CSV detection
-        if file_name.endswith('.csv') and 'chase' in file_name:
+        # CSV bank statement detection (generic pattern)
+        if file_name.endswith('.csv') and ('bank' in file_name or 'statement' in file_name or 'activity' in file_name):
             return 'chase_csv'
         
-        # SoFi PDF detection
-        if file_name.endswith('.pdf') and 'sofi' in file_name:
+        # PDF bank statement detection (generic pattern)
+        if file_name.endswith('.pdf') and ('bank' in file_name or 'checking' in file_name or 'statement' in file_name):
             return 'sofi_pdf'
 
-        # Chase Freedom credit card PDF detection
-        if file_name.endswith('.pdf') and 'chase' in file_name and 'freedom' in file_name:
+        # Trade card PDF detection (generic pattern for credit card statements)
+        if file_name.endswith('.pdf') and ('credit' in file_name or 'card' in file_name or 'trade' in file_name):
             return 'chase_pdf'
         
-        # Amex Excel detection
-        if file_name.endswith('.xlsx') and 'amex' in file_name:
+        # Excel credit card activity detection (generic pattern)
+        if file_name.endswith('.xlsx') and ('activity' in file_name or 'transaction' in file_name or 'credit' in file_name):
             return 'amex_excel'
         
-        # Robinhood PDF detection
-        if file_name.endswith('.pdf') and 'robinhood' in file_name:
+        # Brokerage PDF detection (generic pattern)
+        if file_name.endswith('.pdf') and ('brokerage' in file_name or 'investment' in file_name or 'portfolio' in file_name):
             return 'robinhood_pdf'
         
         # Paystub PDF detection
@@ -208,29 +208,28 @@ class FileIngestionFramework:
         if result:
             return True
         
-        # Create new account based on account_id
-        if 'chase' in account_id.lower():
-            institution = 'Chase Bank'
-            lower_id = account_id.lower()
-            if 'freedom' in lower_id or 'credit' in lower_id:
-                account_type = 'credit'
-                account_name = 'Chase Freedom Credit Card'
-            else:
-                account_type = 'checking' if 'checking' in lower_id else 'savings'
-                account_name = f"Chase {account_type.title()} Account"
-        elif 'sofi' in account_id.lower():
-            institution = 'SoFi Bank'
-            account_type = 'checking'
-            account_name = 'SoFi Checking Account'
-        elif 'amex' in account_id.lower():
-            institution = 'American Express'
+        # Create new account based on account_id patterns
+        lower_id = account_id.lower()
+        
+        # Determine account type and institution from account_id pattern
+        if 'credit' in lower_id or 'card' in lower_id or 'trade' in lower_id:
             account_type = 'credit'
-            account_name = 'Amex Credit Card'
-        elif 'robinhood' in account_id.lower():
-            institution = 'Robinhood'
+            institution = 'Issuer One' if 'issuer' in lower_id else 'Credit Card Issuer'
+            account_name = f"{institution} Credit Card"
+        elif 'brokerage' in lower_id or 'investment' in lower_id:
             account_type = 'investment'
-            account_name = 'Robinhood Brokerage'
+            institution = 'Brokerage One' if 'brokerage' in lower_id else 'Investment Firm'
+            account_name = f"{institution} Brokerage Account"
+        elif 'checking' in lower_id:
+            account_type = 'checking'
+            institution = 'Bank One' if 'bank_one' in lower_id else ('Bank Two' if 'bank_two' in lower_id else 'Bank')
+            account_name = f"{institution} Checking Account"
+        elif 'savings' in lower_id:
+            account_type = 'savings'
+            institution = 'Bank One' if 'bank_one' in lower_id else ('Bank Two' if 'bank_two' in lower_id else 'Bank')
+            account_name = f"{institution} Savings Account"
         else:
+            # Generic fallback - infer from account_id format
             institution = 'Unknown'
             account_type = 'checking'
             account_name = f'{account_id.replace("_", " ").title()}'
@@ -306,7 +305,7 @@ class FileIngestionFramework:
         else:
             # Check for loan payments FIRST (before other categories)
             # Check counterparty names for loan-related entities
-            loan_counterparties = ['prodigy', 'finance', 'loan', 'discover', 'td bank', 'chase', 'amex', 'american express']
+            loan_counterparties = ['finance', 'loan', 'lender', 'creditor', 'payment', 'ach pmt']
             loan_keywords = ['loan', 'payment', 'pmt', 'ach pmt', 'online pmt', 'credit card payment', 
                            'finance', 'prodigy', 'student loan', 'auto loan', 'mortgage payment']
             
@@ -534,11 +533,18 @@ class FileIngestionFramework:
             }
 
 
-def test_ingestion_framework():
-    """Test the ingestion framework with Chase CSV file"""
+def test_ingestion_framework(file_path: str = None):
+    """Test the ingestion framework with a sample file"""
     from db.connection import DatabaseManager
     
     print("🧪 Testing Ingestion Framework...")
+    
+    # Example: Use provided file path or prompt user
+    if not file_path:
+        file_path = input("Enter path to financial document to test (or press Enter to skip): ").strip()
+        if not file_path:
+            print("No file path provided. Skipping test.")
+            return
     
     # Initialize database
     db_manager = DatabaseManager("test_ingestion.db")
@@ -552,8 +558,6 @@ def test_ingestion_framework():
     
     # Test ingestion
     framework = FileIngestionFramework(db_manager)
-    
-    file_path = "/Users/rezaridwan/Desktop/Finance Agent/statements/Chase1975_Activity_20251026.CSV"
     
     if Path(file_path).exists():
         result = framework.ingest_file(file_path)

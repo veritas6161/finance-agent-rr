@@ -1,0 +1,24 @@
+# Finance Agent - Python Dependencies
+
+# Core database and CLI functionality
+sqlite3  # Built into Python standard library
+
+# Data processing
+pandas>=1.5.0
+numpy>=1.21.0
+
+# File parsing
+openpyxl>=3.0.0  # Excel files
+PyPDF2>=3.0.0    # PDF files
+python-dateutil>=2.8.0
+
+# CLI and utilities
+click>=8.0.0
+rich>=12.0.0      # Beautiful terminal output
+tabulate>=0.9.0   # Table formatting
+
+# Development and testing (optional)
+pytest>=7.0.0
+pytest-cov>=4.0.0
+black>=22.0.0
+flake8>=5.0.0
